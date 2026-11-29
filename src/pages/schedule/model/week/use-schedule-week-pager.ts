@@ -1,7 +1,6 @@
 /* eslint-disable react-hooks/immutability, react-hooks/refs, react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import type { LayoutChangeEvent } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
@@ -13,7 +12,6 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-import { preparePagerMonths } from '@/entities/schedule';
 
 export type CurrentSlotIndex = 0 | 1 | 2;
 export interface PhysicalSlot {
@@ -32,7 +30,6 @@ export function useScheduleWeekPager({
   currentDate,
   onDateChange,
 }: UseScheduleWeekPagerProps) {
-  const queryClient = useQueryClient();
   const [pageWidth, setPageWidth] = useState(0);
 
   const [urgentState, setUrgentState] = useState<{
@@ -53,20 +50,9 @@ export function useScheduleWeekPager({
     >
   >({
     0: { date: currentDate, logicalPage: 0, isReady: true },
-    1: { date: currentDate.add(1, 'week'), logicalPage: 1, isReady: false },
-    2: { date: currentDate.subtract(1, 'week'), logicalPage: -1, isReady: false },
+    1: { date: currentDate.add(1, 'week'), logicalPage: 1, isReady: true },
+    2: { date: currentDate.subtract(1, 'week'), logicalPage: -1, isReady: true },
   });
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSlotMapping((prev) => ({
-        0: { ...prev[0], isReady: true },
-        1: { ...prev[1], isReady: true },
-        2: { ...prev[2], isReady: true },
-      }));
-    }, 60);
-    return () => clearTimeout(timer);
-  }, []);
 
   const offsetShared = useSharedValue(0);
   const dragX = useSharedValue(0);
@@ -114,10 +100,6 @@ export function useScheduleWeekPager({
     isGestureActive,
     gestureBlocked,
   ]);
-
-  useEffect(() => {
-    void preparePagerMonths(urgentState.currentDate, 'week', queryClient);
-  }, [urgentState.currentDate, queryClient]);
 
   const commitNavigation = useCallback(
     (direction: -1 | 1) => {

@@ -4,7 +4,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
-import { Stack } from 'expo-router';
+import { Tabs } from 'expo-router';
 import { styled } from 'nativewind';
 import { Platform, StatusBar, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -53,8 +53,19 @@ export default function RootLayout() {
 
               <SessionInitializer>
                 <View className='flex-1 bg-background'>
-                  <Stack screenOptions={{ headerShown: false }} />
-                  <BottomNavigation />
+                  <Tabs
+                    screenOptions={{ headerShown: false, freezeOnBlur: true }}
+                    tabBar={({ navigation }) => (
+                      <BottomNavigation
+                        onSelect={(route) => navigation.navigate(route)}
+                      />
+                    )}
+                  >
+                    <Tabs.Screen name='index' options={{ href: null }} />
+                    <Tabs.Screen name='schedule' />
+                    <Tabs.Screen name='team' />
+                    <Tabs.Screen name='more' />
+                  </Tabs>
                   <ToastRoot />
                 </View>
               </SessionInitializer>

@@ -21,9 +21,9 @@ export function getRequiredMonthKeys(
     return Array.from(monthKeys);
   }
 
-  monthKeys.add(currentDate.subtract(1, 'month').format('YYYY-MM'));
-  monthKeys.add(currentDate.format('YYYY-MM'));
-  monthKeys.add(currentDate.add(1, 'month').format('YYYY-MM'));
+  for (let offset = -2; offset <= 2; offset += 1) {
+    monthKeys.add(currentDate.add(offset, 'month').format('YYYY-MM'));
+  }
 
   const prevWeek = currentDate.subtract(1, 'week');
   const nextWeek = currentDate.add(1, 'week');

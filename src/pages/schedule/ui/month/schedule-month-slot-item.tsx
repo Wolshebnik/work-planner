@@ -11,6 +11,7 @@ export interface ScheduleMonthSlotItemProps {
   employees: Employee[];
   date: dayjs.Dayjs;
   isCurrentPage: boolean;
+  includeAdjacentMonths: boolean;
   onDayPress?: (
     day: dayjs.Dayjs,
     statsByDate?: Map<string, DayEmployeeStats>,
@@ -23,6 +24,7 @@ export const ScheduleMonthSlotItem = memo(
     date,
     employees,
     isCurrentPage,
+    includeAdjacentMonths,
     selectedDate,
     onDayPress,
   }: ScheduleMonthSlotItemProps) {
@@ -31,6 +33,7 @@ export const ScheduleMonthSlotItem = memo(
         date={date}
         employees={employees}
         isCurrentPage={isCurrentPage}
+        includeAdjacentMonths={includeAdjacentMonths}
         selectedDate={selectedDate}
         onDayPress={onDayPress}
       />
@@ -40,6 +43,7 @@ export const ScheduleMonthSlotItem = memo(
     if (!prev.date.isSame(next.date, 'month')) return false;
     if (prev.employees !== next.employees) return false;
     if (prev.isCurrentPage !== next.isCurrentPage) return false;
+    if (prev.includeAdjacentMonths !== next.includeAdjacentMonths) return false;
     if (prev.selectedDate !== next.selectedDate) return false;
 
     return true;

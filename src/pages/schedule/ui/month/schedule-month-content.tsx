@@ -15,6 +15,7 @@ interface ScheduleMonthContentProps {
   employees: Employee[];
   date: dayjs.Dayjs;
   isCurrentPage?: boolean;
+  includeAdjacentMonths: boolean;
   onDayPress?: (
     day: dayjs.Dayjs,
     statsByDate?: Map<string, DayEmployeeStats>,
@@ -28,18 +29,21 @@ export const ScheduleMonthContent = memo(function ScheduleMonthContent({
   selectedDate,
   onDayPress,
   isCurrentPage = true,
+  includeAdjacentMonths,
 }: ScheduleMonthContentProps) {
-  const days = generateCalendarDays(date);
-  const gridMonthSet = new Set<string>();
+  const days = useMemo(() => generateCalendarDays(date), [date]);
+  const gridMonthKeys = useMemo(
+    () => Array.from(new Set(days.map((day) => day.date.format('YYYY-MM')))),
+    [days],
+  );
 
-  for (const d of days) {
-    gridMonthSet.add(d.date.format('YYYY-MM'));
-  }
+  const requestedMonthKeys = useMemo(() => {
+    if (includeAdjacentMonths) return gridMonthKeys;
 
-  const gridMonthKeys = Array.from(gridMonthSet);
-
+    return [date.format('YYYY-MM')];
+  }, [date, gridMonthKeys, includeAdjacentMonths]);
   const { data: scheduleEntries = [], isPending } =
-    useScheduleMonths(gridMonthKeys);
+    useScheduleMonths(requestedMonthKeys);
 
   const statsByDate = useMemo(() => {
     return buildMonthEmployeeStats(employees, scheduleEntries);

@@ -72,8 +72,7 @@ const getNitroGoogleSignIn = (): NitroGoogleSignInModule | null => {
       return mod;
     }
     return null;
-  } catch (error) {
-    console.warn('[GoogleAuth] NitroGoogleSignin native module is not available:', error);
+  } catch {
     return null;
   }
 };
@@ -94,9 +93,7 @@ const ensureConfigured = (): NitroGoogleSignInModule | null => {
       webClientId,
     });
     isConfigured = true;
-  } catch (error) {
-    console.warn('[GoogleAuth] Failed to configure GoogleOneTapSignIn:', error);
-  }
+  } catch {}
 
   return nitro;
 };
@@ -232,9 +229,7 @@ export function useGoogleAuth() {
         if (authResult?.accessToken) {
           return authResult.accessToken;
         }
-      } catch (err) {
-        console.warn('[GoogleAuth] requestScopes error:', err);
-      }
+      } catch {}
     }
 
     const tokens = await nitro.GoogleOneTapSignIn.getTokens();

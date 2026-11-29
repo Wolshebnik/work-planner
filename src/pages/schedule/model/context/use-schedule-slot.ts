@@ -15,6 +15,7 @@ import {
 } from '@/entities/schedule';
 import { type ScheduleStatus } from '@/entities/schedule-status';
 import { createEmployeeColorMap } from '@/shared/config/get-avatar-color';
+import { showToast } from '@/shared/ui/toast';
 
 import {
   getMonthLabel,
@@ -82,7 +83,10 @@ export function useScheduleSlot() {
   const setScheduleEntryMutation = useSetScheduleEntry();
   const clearScheduleEntryMutation = useClearScheduleEntry();
 
-  const startOfWeek = currentDate.startOf('isoWeek');
+  const startOfWeek = useMemo(
+    () => currentDate.startOf('isoWeek'),
+    [currentDate],
+  );
 
   const handleCellPress = useCallback(
     (employeeId: string | undefined, employeeIndex: number, dayIndex: number) => {
@@ -92,18 +96,22 @@ export function useScheduleSlot() {
 
       if (!employee) return;
 
+      const dateStr = clickedDate.format('YYYY-MM-DD');
+
+      if (!isEmployeeVisibleOnDate(employee, dateStr)) {
+        showToast({ type: 'info', text1: 'Працівник не відображається в цьому періоді.' });
+        return;
+      }
+
+      if (isEmployeeScheduleDateLocked(employee, dateStr)) {
+        showToast({ type: 'info', text1: 'Дані працівника за цей день не можна змінювати.' });
+        return;
+      }
+
       setSelectedDate(clickedDate);
       setEditingCell({ employeeId, employeeIndex, dayIndex });
       setIsFillingDay(false);
       setBlockedMessage(null);
-
-      if (!isEmployeeVisibleOnDate(employee, clickedDate.format('YYYY-MM-DD'))) {
-        setBlockedMessage('Працівник не відображається в цьому періоді.');
-      }
-
-      if (isEmployeeScheduleDateLocked(employee, clickedDate.format('YYYY-MM-DD'))) {
-        setBlockedMessage('Дані працівника за цей день не можна змінювати.');
-      }
 
       setIsBottomSheetOpen(true);
     },

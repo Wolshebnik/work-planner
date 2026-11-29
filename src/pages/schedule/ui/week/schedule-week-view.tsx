@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import type dayjs from 'dayjs';
 import { View } from 'react-native';
@@ -6,6 +6,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
 import type { Employee } from '@/entities/employee';
+import { useScheduleByWeek } from '@/entities/schedule';
 import { ExportScheduleSheet } from '@/features/export-schedule-sheet';
 
 import { useScheduleSlotContext } from '../../model/context/schedule-slot-context';
@@ -38,6 +39,8 @@ export function ScheduleWeekView(props: ScheduleWeekViewProps) {
   const selectedCell = props.selectedCell ?? context.selectedCell;
   const selectedDate = props.selectedDate ?? context.selectedDate;
   const onCellPress = props.onCellPress ?? context.handleCellPress;
+  const [adjacentReady, setAdjacentReady] = useState(false);
+  const { isPending } = useScheduleByWeek(currentDate);
 
   const {
     slots,
@@ -50,6 +53,20 @@ export function ScheduleWeekView(props: ScheduleWeekViewProps) {
     currentDate,
     onDateChange,
   });
+
+  useEffect(() => {
+    if (isPending || pageWidth <= 0 || adjacentReady) return;
+
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => setAdjacentReady(true));
+    });
+
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [adjacentReady, isPending, pageWidth]);
 
   const { registerNavigateHandler, isExportOpen, handleCloseExport } = context;
 
@@ -65,7 +82,6 @@ export function ScheduleWeekView(props: ScheduleWeekViewProps) {
 
   return (
     <View className='w-full overflow-hidden' onLayout={handleLayout}>
-      {pageWidth > 0 ? (
         <GestureDetector gesture={swipeGesture}>
           <Animated.View style={animatedStyle} collapsable={false}>
             {slots.map((slot) => (
@@ -74,7 +90,7 @@ export function ScheduleWeekView(props: ScheduleWeekViewProps) {
                 style={[
                   {
                     left: slot.logicalPage * pageWidth,
-                    width: pageWidth,
+                    width: pageWidth || '100%',
                   },
                   slot.isCurrent
                     ? undefined
@@ -84,7 +100,7 @@ export function ScheduleWeekView(props: ScheduleWeekViewProps) {
                       },
                 ]}
               >
-                {slot.isCurrent || slot.isReady ? (
+                {slot.isCurrent || (slot.isReady && adjacentReady) ? (
                   <ScheduleWeekSlotItem
                     date={slot.date}
                     employees={employees}
@@ -98,16 +114,6 @@ export function ScheduleWeekView(props: ScheduleWeekViewProps) {
             ))}
           </Animated.View>
         </GestureDetector>
-      ) : (
-        <ScheduleWeekSlotItem
-          date={currentSlot.date}
-          employees={employees}
-          isCurrent
-          selectedCell={selectedCell}
-          selectedDate={selectedDate}
-          onCellPress={onCellPress}
-        />
-      )}
 
       <ScheduleWeekEditSheet />
 

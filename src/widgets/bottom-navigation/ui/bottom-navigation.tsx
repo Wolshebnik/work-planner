@@ -1,4 +1,4 @@
-import { Link, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { Calendar, Dots, Team } from '@/assets/svg';
@@ -13,7 +13,11 @@ const navigationItems = [
   { href: ROUTES.MORE, label: 'Ще', Icon: Dots },
 ] as const;
 
-export function BottomNavigation() {
+export function BottomNavigation({
+  onSelect,
+}: {
+  onSelect: (route: 'schedule' | 'team' | 'more') => void;
+}) {
   const pathname = usePathname();
 
   return (
@@ -26,11 +30,26 @@ export function BottomNavigation() {
               : pathname.startsWith(href);
 
           return (
-            <Link key={href} href={href} asChild>
-              <Pressable
+            <Pressable
+              key={href}
                 accessibilityRole='tab'
                 accessibilityState={{ selected: isActive }}
                 className='items-center flex-1 py-2'
+                onPress={() => {
+                  if (isActive) return;
+
+                  if (href === ROUTES.HOME) {
+                    onSelect('schedule');
+                    return;
+                  }
+
+                  if (href === ROUTES.TEAM) {
+                    onSelect('team');
+                    return;
+                  }
+
+                  onSelect('more');
+                }}
               >
                 <View
                   className={cn(
@@ -52,8 +71,7 @@ export function BottomNavigation() {
                 >
                   {label}
                 </Text>
-              </Pressable>
-            </Link>
+            </Pressable>
           );
         })}
       </ResponsiveContainer>
