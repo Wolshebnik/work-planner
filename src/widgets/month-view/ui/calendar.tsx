@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import type dayjs from 'dayjs';
 import { View } from 'react-native';
 
@@ -17,7 +19,7 @@ interface CalendarProps {
   statsByDate?: Map<string, DayEmployeeStats>;
 }
 
-export function Calendar({
+export const Calendar = memo(function Calendar({
   startDate,
   mismatchDates,
   className,
@@ -39,4 +41,4 @@ export function Calendar({
       />
     </View>
   );
-}
+});

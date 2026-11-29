@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 
 import dayjs from 'dayjs';
 import { View } from 'react-native';
@@ -32,7 +32,7 @@ interface ScheduleGridProps {
   weekStartDay?: number;
 }
 
-export function ScheduleGrid({
+export const ScheduleGrid = memo(function ScheduleGrid({
   className,
   startDate = dayjs(),
   daysCount = 7,
@@ -180,6 +180,9 @@ export function ScheduleGrid({
               >
                 <ScheduleCell
                   value={value}
+                  employeeId={row.id}
+                  employeeIndex={employeeIndex}
+                  dayIndex={dayIndex}
                   isMismatch={
                     Boolean(row.id) &&
                     mismatchKeys?.has(
@@ -190,9 +193,7 @@ export function ScheduleGrid({
                     selectedCell?.employeeIndex === employeeIndex &&
                     selectedCell?.dayIndex === dayIndex
                   }
-                  onPress={() => {
-                    onCellPress?.(row.id, employeeIndex, dayIndex);
-                  }}
+                  onCellPress={onCellPress}
                 />
               </View>
             ))}
@@ -201,5 +202,5 @@ export function ScheduleGrid({
       ))}
     </View>
   );
-}
+});
 

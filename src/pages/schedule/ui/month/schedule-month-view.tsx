@@ -6,6 +6,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
 import type { Employee } from '@/entities/employee';
+import { useScheduleByMonth } from '@/entities/schedule';
 import type { AvatarColor } from '@/shared/config/avatar-color';
 import type { DayEmployeeStats } from '@/widgets/month-view';
 
@@ -34,6 +35,8 @@ export function ScheduleMonthView(props: ScheduleMonthViewProps) {
     DayEmployeeStats | undefined
   >(undefined);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [adjacentReady, setAdjacentReady] = useState(false);
+  const { data: currentMonthEntries } = useScheduleByMonth(currentDate);
 
   const handleDayPress = useCallback(
     (day: dayjs.Dayjs, statsByDate?: Map<string, DayEmployeeStats>) => {
@@ -63,6 +66,20 @@ export function ScheduleMonthView(props: ScheduleMonthViewProps) {
     onDateChange,
   });
 
+  useEffect(() => {
+    if (!currentMonthEntries || pageWidth <= 0 || adjacentReady) return;
+
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => setAdjacentReady(true));
+    });
+
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [adjacentReady, currentMonthEntries, pageWidth]);
+
   const { registerNavigateHandler } = context;
 
   useEffect(() => {
@@ -72,11 +89,8 @@ export function ScheduleMonthView(props: ScheduleMonthViewProps) {
     };
   }, [navigate, registerNavigateHandler]);
 
-  const currentSlot = slots.find((s) => s.isCurrent) ?? slots[0];
-
   return (
     <View className='w-full overflow-hidden' onLayout={handleLayout}>
-      {pageWidth > 0 ? (
         <GestureDetector gesture={swipeGesture}>
           <Animated.View style={animatedStyle} collapsable={false}>
             {slots.map((slot) => (
@@ -85,7 +99,7 @@ export function ScheduleMonthView(props: ScheduleMonthViewProps) {
                 style={[
                   {
                     left: slot.logicalPage * pageWidth,
-                    width: pageWidth,
+                    width: pageWidth || '100%',
                   },
                   slot.isCurrent
                     ? undefined
@@ -95,11 +109,12 @@ export function ScheduleMonthView(props: ScheduleMonthViewProps) {
                       },
                 ]}
               >
-                {slot.isCurrent || slot.isReady ? (
+                {slot.isCurrent || (slot.isReady && adjacentReady) ? (
                   <ScheduleMonthSlotItem
                     date={slot.date}
                     employees={employees}
                     isCurrentPage={slot.isCurrent}
+                    includeAdjacentMonths={adjacentReady}
                     selectedDate={slot.isCurrent ? selectedDay : null}
                     onDayPress={slot.isCurrent ? handleDayPress : undefined}
                   />
@@ -108,15 +123,6 @@ export function ScheduleMonthView(props: ScheduleMonthViewProps) {
             ))}
           </Animated.View>
         </GestureDetector>
-      ) : (
-        <ScheduleMonthSlotItem
-          date={currentSlot.date}
-          employees={employees}
-          isCurrentPage
-          selectedDate={selectedDay}
-          onDayPress={handleDayPress}
-        />
-      )}
 
       <ScheduleMonthDaySheet
         isOpen={isSheetOpen}

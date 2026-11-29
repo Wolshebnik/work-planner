@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import { useQueries } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
@@ -34,7 +36,13 @@ export function useScheduleByWeek(
   const isFetching = queries.some((query) => query.isFetching);
   const isError = queries.some((query) => query.isError);
   const error = queries.find((query) => query.error)?.error ?? null;
-  const data = isPending ? [] : queries.flatMap((query) => query.data ?? []);
+  const firstMonthData = queries[0]?.data;
+  const secondMonthData = queries[1]?.data;
+  const data = useMemo(() => {
+    if (isPending) return [];
+
+    return [...(firstMonthData ?? []), ...(secondMonthData ?? [])];
+  }, [firstMonthData, isPending, secondMonthData]);
 
   return {
     data,

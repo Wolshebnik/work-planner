@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { View } from 'react-native';
 
 import { EmployeeSummaryCard } from '@/shared/ui/employee-summary-card';
@@ -12,7 +14,7 @@ interface SummaryListProps {
   onCashPress?: (employee: EmployeeSummaryItem) => void;
 }
 
-export function SummaryList({
+export const SummaryList = memo(function SummaryList({
   employees,
   monthLabel,
   onCashPress,
@@ -41,5 +43,5 @@ export function SummaryList({
       ))}
     </View>
   );
-}
+});
 

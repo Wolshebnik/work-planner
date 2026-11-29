@@ -90,6 +90,10 @@ export function useTeamPage() {
         return;
       }
 
+      if (orderedActive.every((employee, index) => employee.id === activeEmployees[index].id)) {
+        return;
+      }
+
       const reorderedEmployees: Employee[] = orderedActive.map(
         (employee, index) => ({
           ...employee,

@@ -48,20 +48,9 @@ export function useScheduleSummaryPager({
     >
   >({
     0: { date: currentDate, logicalPage: 0, isReady: true },
-    1: { date: currentDate.add(1, 'month'), logicalPage: 1, isReady: false },
-    2: { date: currentDate.subtract(1, 'month'), logicalPage: -1, isReady: false },
+    1: { date: currentDate.add(1, 'month'), logicalPage: 1, isReady: true },
+    2: { date: currentDate.subtract(1, 'month'), logicalPage: -1, isReady: true },
   });
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSlotMapping((prev) => ({
-        0: { ...prev[0], isReady: true },
-        1: { ...prev[1], isReady: true },
-        2: { ...prev[2], isReady: true },
-      }));
-    }, 60);
-    return () => clearTimeout(timer);
-  }, []);
 
   const offsetShared = useSharedValue(0);
   const dragX = useSharedValue(0);

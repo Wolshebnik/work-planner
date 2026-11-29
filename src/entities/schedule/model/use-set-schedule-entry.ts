@@ -52,8 +52,10 @@ export function useSetScheduleEntry() {
         queryClient.setQueryData(context.queryKey, context.previousEntries);
       }
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['schedule'] });
+    onSettled: (_data, _error, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: scheduleKeys.month(variables.workDate.slice(0, 7)),
+      });
     },
   });
 }

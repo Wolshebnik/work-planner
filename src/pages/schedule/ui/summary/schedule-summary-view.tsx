@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import type dayjs from 'dayjs';
 import { View } from 'react-native';
@@ -6,6 +6,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
 import type { Employee } from '@/entities/employee';
+import { useScheduleByMonth } from '@/entities/schedule';
 import { ExportSummarySheet } from '@/features/export-summary-sheet';
 import type { AvatarColor } from '@/shared/config/avatar-color';
 
@@ -27,6 +28,8 @@ export function ScheduleSummaryView(props: ScheduleSummaryViewProps) {
   const onDateChange = props.onDateChange ?? context.setCurrentDate;
   const employees = props.employees ?? context.employees;
   const colorMap = props.colorMap ?? context.colorMap;
+  const [adjacentReady, setAdjacentReady] = useState(false);
+  const { data: currentMonthEntries } = useScheduleByMonth(currentDate);
 
   const {
     slots,
@@ -40,6 +43,20 @@ export function ScheduleSummaryView(props: ScheduleSummaryViewProps) {
     onDateChange,
   });
 
+  useEffect(() => {
+    if (!currentMonthEntries || pageWidth <= 0 || adjacentReady) return;
+
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => setAdjacentReady(true));
+    });
+
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [adjacentReady, currentMonthEntries, pageWidth]);
+
   const { registerNavigateHandler, isExportOpen, handleCloseExport } = context;
 
   useEffect(() => {
@@ -50,11 +67,8 @@ export function ScheduleSummaryView(props: ScheduleSummaryViewProps) {
     };
   }, [navigate, registerNavigateHandler]);
 
-  const currentSlot = slots.find((s) => s.isCurrent) ?? slots[0];
-
   return (
     <View className='w-full overflow-hidden' onLayout={handleLayout}>
-      {pageWidth > 0 ? (
         <GestureDetector gesture={swipeGesture}>
           <Animated.View style={animatedStyle} collapsable={false}>
             {slots.map((slot) => (
@@ -63,7 +77,7 @@ export function ScheduleSummaryView(props: ScheduleSummaryViewProps) {
                 style={[
                   {
                     left: slot.logicalPage * pageWidth,
-                    width: pageWidth,
+                    width: pageWidth || '100%',
                   },
                   slot.isCurrent
                     ? undefined
@@ -73,7 +87,7 @@ export function ScheduleSummaryView(props: ScheduleSummaryViewProps) {
                       },
                 ]}
               >
-                {slot.isCurrent || slot.isReady ? (
+                {slot.isCurrent || (slot.isReady && adjacentReady) ? (
                   <ScheduleSummarySlotItem
                     date={slot.date}
                     employees={employees}
@@ -85,14 +99,6 @@ export function ScheduleSummaryView(props: ScheduleSummaryViewProps) {
             ))}
           </Animated.View>
         </GestureDetector>
-      ) : (
-        <ScheduleSummarySlotItem
-          date={currentSlot.date}
-          employees={employees}
-          colorMap={colorMap}
-          isCurrent
-        />
-      )}
 
       <ExportSummarySheet
         date={currentDate}

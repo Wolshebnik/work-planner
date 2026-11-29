@@ -95,7 +95,7 @@ export function TeamPage() {
 
         <ResponsiveContainer className='flex-row items-center justify-between px-6 mb-5'>
           <SectionTitle
-            text={`${activeEmployees.length} активних працівників`}
+            text={`${activeEmployees.length} працівників`}
             className='font-bold text-[18px]'
           />
           <ButtonBase
@@ -114,7 +114,10 @@ export function TeamPage() {
         ) : (
           <View className='flex-1'>
             <SortableList
-              key={activeEmployees.map((employee) => employee.id).sort().join(':')}
+              key={activeEmployees
+                .map((employee) => employee.id)
+                .sort()
+                .join(':')}
               data={activeEmployees}
               itemHeight={70}
               useFlatList={false}

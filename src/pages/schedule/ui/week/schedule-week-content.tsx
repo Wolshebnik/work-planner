@@ -45,7 +45,7 @@ export const ScheduleWeekContent = memo(function ScheduleWeekContent({
     );
   const { registerScreenshotHandler, setIsExportingScreenshot } =
     useScheduleSlotContext();
-  const startOfWeek = date.startOf('isoWeek');
+  const startOfWeek = useMemo(() => date.startOf('isoWeek'), [date]);
 
   useEffect(() => {
     if (!isCurrent) {

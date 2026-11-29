@@ -48,6 +48,7 @@ export const ScheduleWeekSlotItem = memo(
     if (prev.isCurrent !== next.isCurrent) return false;
     if (prev.selectedCell !== next.selectedCell) return false;
     if (prev.selectedDate !== next.selectedDate) return false;
+    if (prev.onCellPress !== next.onCellPress) return false;
 
     return true;
   },

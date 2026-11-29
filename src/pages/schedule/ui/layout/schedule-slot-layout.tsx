@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { preparePagerMonths } from '@/entities/schedule';
+import { preparePagerMonths, useScheduleByMonth } from '@/entities/schedule';
 import { ResponsiveContainer } from '@/shared/ui/responsive-container';
 import { RefreshOverlay } from '@/shared/ui/refresh-overlay';
 
@@ -13,15 +13,29 @@ import {
 } from '../../model/context/schedule-slot-context';
 import { ScheduleSlotControls } from '../controls/schedule-slot-controls';
 import { ScheduleSlotHeader } from './schedule-slot-header';
+import { ScheduleViewContent } from './schedule-view-content';
 
 function ScheduleSlotLayoutContent({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const { currentDate, viewMode } = useScheduleSlotContext();
   const [refreshing, setRefreshing] = useState(false);
+  const { data: currentMonthEntries } = useScheduleByMonth(currentDate);
 
   useEffect(() => {
-    void preparePagerMonths(currentDate, viewMode, queryClient);
-  }, [currentDate, viewMode, queryClient]);
+    if (!currentMonthEntries) return;
+
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        void preparePagerMonths(currentDate, viewMode, queryClient);
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
+  }, [currentDate, currentMonthEntries, viewMode, queryClient]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -49,6 +63,7 @@ function ScheduleSlotLayoutContent({ children }: { children: ReactNode }) {
         <ResponsiveContainer>
           <ScheduleSlotControls />
           {children}
+          <ScheduleViewContent />
         </ResponsiveContainer>
       </ScrollView>
       <RefreshOverlay isRefreshing={refreshing} />
