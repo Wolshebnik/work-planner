@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
+import { isScheduleDateExpired } from '@/shared/lib/is-schedule-date-expired';
 import { getCashierHours } from '../api/get-cashier-hours';
 
 export const cashierHoursKeys = {
@@ -10,7 +11,9 @@ export const cashierHoursKeys = {
 
 export function cashierHoursMonthQueryOptions(year: number, month: number) {
   return queryOptions({
-    queryKey: cashierHoursKeys.month(year, month),
+    queryKey: isScheduleDateExpired(`${year}-${String(month).padStart(2, '0')}-01`)
+      ? [...cashierHoursKeys.month(year, month), 'expired']
+      : cashierHoursKeys.month(year, month),
     queryFn: () => getCashierHours(year, month),
     staleTime: Infinity,
     gcTime: Infinity,

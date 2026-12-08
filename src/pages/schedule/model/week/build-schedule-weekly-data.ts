@@ -7,6 +7,7 @@ import {
   type Employee,
 } from '@/entities/employee';
 import type { ScheduleEntry } from '@/entities/schedule';
+import { isScheduleDateExpired } from '@/shared/lib/is-schedule-date-expired';
 import type { DayCell, EmployeeRow } from '@/widgets/schedule-grid';
 
 interface BuildScheduleWeeklyDataParams {
@@ -47,7 +48,7 @@ export function buildScheduleWeeklyData({
       const isVisible = isEmployeeVisibleOnDate(employee, dateStr);
       const entry = entriesByEmployeeAndDate.get(`${employee.id}:${dateStr}`);
 
-      if (!isVisible) {
+      if (!isVisible || isScheduleDateExpired(day)) {
         values.push(null);
         continue;
       }

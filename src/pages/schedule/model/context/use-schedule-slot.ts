@@ -15,6 +15,7 @@ import {
 } from '@/entities/schedule';
 import { type ScheduleStatus } from '@/entities/schedule-status';
 import { createEmployeeColorMap } from '@/shared/config/get-avatar-color';
+import { isScheduleDateExpired } from '@/shared/lib/is-schedule-date-expired';
 import { showToast } from '@/shared/ui/toast';
 
 import {
@@ -92,6 +93,11 @@ export function useScheduleSlot() {
     (employeeId: string | undefined, employeeIndex: number, dayIndex: number) => {
       if (!employeeId) return;
       const clickedDate = startOfWeek.add(dayIndex, 'day');
+      if (isScheduleDateExpired(clickedDate)) {
+        showToast({ type: 'info', text1: 'Дані за цей період видалено.' });
+        return;
+      }
+
       const employee = employees.find((item) => item.id === employeeId);
 
       if (!employee) return;

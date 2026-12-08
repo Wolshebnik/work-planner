@@ -11,6 +11,8 @@ import {
 import { useScheduleByMonth } from '@/entities/schedule';
 import type { AvatarColor } from '@/shared/config/avatar-color';
 import { getEmployeeAvatarColor } from '@/shared/config/get-avatar-color';
+import { isScheduleDateExpired } from '@/shared/lib/is-schedule-date-expired';
+import { showToast } from '@/shared/ui/toast';
 import {
   buildMonthSummaries,
   formatMonthTotal,
@@ -32,6 +34,7 @@ export function useScheduleSummaryData({
   const [selectedEmployee, setSelectedEmployee] = useState<
     EmployeeSummaryItem | undefined
   >();
+  const isExpired = isScheduleDateExpired(date.endOf('month'));
 
   const {
     data: scheduleEntries,
@@ -107,14 +110,14 @@ export function useScheduleSummaryData({
         weeklyHours: summary.weeklyHours.map((hours) =>
           formatMonthTotal(hours),
         ),
-        weeklyWorkDays: summary.weeklyWorkDays,
+        weeklyWorkDays: isExpired ? summary.weeklyWorkDays.map(() => '') : summary.weeklyWorkDays,
         weekLabels: summary.weekLabels,
         monthlyHours: summary.monthlyHours,
-        monthTotal: formatMonthTotal(summary.monthlyHours),
-        cashTotal,
+        monthTotal: isExpired ? '' : formatMonthTotal(summary.monthlyHours),
+        cashTotal: isExpired ? '' : cashTotal,
       };
     });
-  }, [summaries, visibleEmployees, colorMap, cashierHoursMap]);
+  }, [summaries, visibleEmployees, colorMap, cashierHoursMap, isExpired]);
 
   const monthLabel = useMemo(() => {
     return (
@@ -126,9 +129,14 @@ export function useScheduleSummaryData({
   }, [date]);
 
   const handleCashPress = useCallback((employee: EmployeeSummaryItem) => {
+    if (isExpired) {
+      showToast({ type: 'info', text1: 'Дані за цей період видалено.' });
+      return;
+    }
+
     setSelectedEmployee(employee);
     setIsCashSheetOpen(true);
-  }, []);
+  }, [isExpired]);
 
   const handleCloseCashSheet = useCallback(() => {
     setIsCashSheetOpen(false);
