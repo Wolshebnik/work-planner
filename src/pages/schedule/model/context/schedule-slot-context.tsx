@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext } from 'react';
 
+import { ScheduleHeaderDateProvider } from './schedule-header-date-context';
 import { useScheduleSlot } from './use-schedule-slot';
 
 type ScheduleSlotContextValue = ReturnType<typeof useScheduleSlot>;
@@ -16,7 +17,12 @@ export function ScheduleSlotProvider({
   const value = useScheduleSlot();
   return (
     <ScheduleSlotContext.Provider value={value}>
-      {children}
+      <ScheduleHeaderDateProvider
+        currentDate={value.currentDate}
+        viewMode={value.viewMode}
+      >
+        {children}
+      </ScheduleHeaderDateProvider>
     </ScheduleSlotContext.Provider>
   );
 }

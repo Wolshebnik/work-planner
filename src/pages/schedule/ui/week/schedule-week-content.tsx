@@ -9,7 +9,6 @@ import { useExportSummaryScreenshot } from '@/features/export-summary-screenshot
 import { CircularProgressLoader } from '@/shared/ui/circular-progress-loader';
 import { ScheduleGrid } from '@/widgets/schedule-grid';
 
-import { useScheduleSlotContext } from '../../model/context/schedule-slot-context';
 import { getWeekPeriodLabel } from '../../model/navigation/get-schedule-period-labels';
 import { buildScheduleWeeklyData } from '../../model/week/build-schedule-weekly-data';
 import { useScheduleWeekMismatches } from '../../model/week/use-schedule-week-mismatches';
@@ -18,6 +17,9 @@ interface ScheduleWeekContentProps {
   employees: Employee[];
   date: dayjs.Dayjs;
   isCurrent: boolean;
+  registerScreenshotHandler: (
+    handler: (() => void | Promise<void>) | null,
+  ) => void;
   onCellPress: (
     employeeId: string | undefined,
     employeeIndex: number,
@@ -28,14 +30,17 @@ interface ScheduleWeekContentProps {
     employeeIndex: number;
   } | null;
   selectedDate?: dayjs.Dayjs | null;
+  setIsExportingScreenshot: (isExporting: boolean) => void;
 }
 
 export const ScheduleWeekContent = memo(function ScheduleWeekContent({
   date,
   isCurrent,
   employees,
+  registerScreenshotHandler,
   selectedCell,
   selectedDate,
+  setIsExportingScreenshot,
   onCellPress,
 }: ScheduleWeekContentProps) {
   const { data: scheduleEntries = [], isPending } = useScheduleByWeek(date);
@@ -43,8 +48,6 @@ export const ScheduleWeekContent = memo(function ScheduleWeekContent({
     useExportSummaryScreenshot(
       `Поділитися графіком за ${getWeekPeriodLabel(date)}`,
     );
-  const { registerScreenshotHandler, setIsExportingScreenshot } =
-    useScheduleSlotContext();
   const startOfWeek = useMemo(() => date.startOf('isoWeek'), [date]);
 
   useEffect(() => {

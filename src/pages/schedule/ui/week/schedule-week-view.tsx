@@ -10,6 +10,7 @@ import { useScheduleByWeek } from '@/entities/schedule';
 import { ExportScheduleSheet } from '@/features/export-schedule-sheet';
 
 import { useScheduleSlotContext } from '../../model/context/schedule-slot-context';
+import { useSetScheduleHeaderDate } from '../../model/context/schedule-header-date-context';
 import { useScheduleWeekPager } from '../../model/week/use-schedule-week-pager';
 import { ScheduleWeekEditSheet } from './schedule-week-edit-sheet';
 import { ScheduleWeekSlotItem } from './schedule-week-slot-item';
@@ -32,6 +33,7 @@ interface ScheduleWeekViewProps {
 
 export function ScheduleWeekView(props: ScheduleWeekViewProps) {
   const context = useScheduleSlotContext();
+  const setHeaderDate = useSetScheduleHeaderDate();
 
   const currentDate = props.currentDate ?? context.currentDate;
   const onDateChange = props.onDateChange ?? context.setCurrentDate;
@@ -52,6 +54,7 @@ export function ScheduleWeekView(props: ScheduleWeekViewProps) {
   } = useScheduleWeekPager({
     currentDate,
     onDateChange,
+    onHeaderDateChange: setHeaderDate,
   });
 
   useEffect(() => {
@@ -105,8 +108,10 @@ export function ScheduleWeekView(props: ScheduleWeekViewProps) {
                     date={slot.date}
                     employees={employees}
                     isCurrent={slot.isCurrent}
+                    registerScreenshotHandler={context.registerScreenshotHandler}
                     selectedCell={selectedCell}
                     selectedDate={selectedDate}
+                    setIsExportingScreenshot={context.setIsExportingScreenshot}
                     onCellPress={onCellPress}
                   />
                 ) : null}

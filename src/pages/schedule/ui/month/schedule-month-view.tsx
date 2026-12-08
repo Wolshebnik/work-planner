@@ -8,6 +8,8 @@ import Animated from 'react-native-reanimated';
 import type { Employee } from '@/entities/employee';
 import { useScheduleByMonth } from '@/entities/schedule';
 import type { AvatarColor } from '@/shared/config/avatar-color';
+import { isScheduleDateExpired } from '@/shared/lib/is-schedule-date-expired';
+import { showToast } from '@/shared/ui/toast';
 import type { DayEmployeeStats } from '@/widgets/month-view';
 
 import { useScheduleSlotContext } from '../../model/context/schedule-slot-context';
@@ -40,6 +42,11 @@ export function ScheduleMonthView(props: ScheduleMonthViewProps) {
 
   const handleDayPress = useCallback(
     (day: dayjs.Dayjs, statsByDate?: Map<string, DayEmployeeStats>) => {
+      if (isScheduleDateExpired(day)) {
+        showToast({ type: 'info', text1: 'Дані за цей період видалено.' });
+        return;
+      }
+
       setSelectedDay(day);
       const dateKey = day.format('YYYY-MM-DD');
       setSelectedDayStats(statsByDate?.get(dateKey));

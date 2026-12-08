@@ -5,6 +5,7 @@ import {
   scheduleEntriesSchema,
 } from '../model/schema';
 import { supabase } from '@/shared/api/supabase';
+import { isScheduleDateExpired } from '@/shared/lib/is-schedule-date-expired';
 
 export async function getScheduleByMonth(
   month: dayjs.Dayjs | string,
@@ -12,6 +13,8 @@ export async function getScheduleByMonth(
   const monthDate = typeof month === 'string' ? dayjs(month) : month;
   const startDate = monthDate.startOf('month').format('YYYY-MM-DD');
   const endDate = monthDate.endOf('month').format('YYYY-MM-DD');
+
+  if (isScheduleDateExpired(endDate)) return [];
 
   const { data, error } = await supabase
     .from('schedule_entries')
