@@ -153,6 +153,10 @@ Do not assume the file content based on conversation history or cached context. 
 - **NEVER** define multiple React components in the same file (including memoized sub-items, slot wrappers, list items, headers, child views, or internal helper components).
 - File name must strictly match the component name in `kebab-case` inside `ui/` (e.g. `ScheduleSummarySlotItem` in `schedule-summary-slot-item.tsx`).
 
+## 23. Git Branch and Commit Naming
+
+When asked to review a diff and propose a branch name, do not include the word `codex` in the proposed branch name or commit message.
+
 
 
 

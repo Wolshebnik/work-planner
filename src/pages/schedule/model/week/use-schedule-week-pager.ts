@@ -1,5 +1,12 @@
 /* eslint-disable react-hooks/immutability, react-hooks/refs, react-hooks/set-state-in-effect */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import dayjs from 'dayjs';
 import type { LayoutChangeEvent } from 'react-native';
@@ -24,11 +31,13 @@ export interface PhysicalSlot {
 interface UseScheduleWeekPagerProps {
   currentDate: dayjs.Dayjs;
   onDateChange?: (newDate: dayjs.Dayjs) => void;
+  onHeaderDateChange?: (newDate: dayjs.Dayjs) => void;
 }
 
 export function useScheduleWeekPager({
   currentDate,
   onDateChange,
+  onHeaderDateChange,
 }: UseScheduleWeekPagerProps) {
   const [pageWidth, setPageWidth] = useState(0);
 
@@ -61,9 +70,23 @@ export function useScheduleWeekPager({
   const gestureBlocked = useSharedValue(false);
 
   const [syncedPropDate, setSyncedPropDate] = useState(currentDate);
+  const headerDateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (headerDateTimeoutRef.current) {
+        clearTimeout(headerDateTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!currentDate.isSame(syncedPropDate, 'day')) {
+      if (headerDateTimeoutRef.current) {
+        clearTimeout(headerDateTimeoutRef.current);
+        headerDateTimeoutRef.current = null;
+      }
+
       setSyncedPropDate(currentDate);
       offsetShared.value = 0;
       dragX.value = 0;
@@ -105,7 +128,6 @@ export function useScheduleWeekPager({
     (direction: -1 | 1) => {
       const currentState = urgentStateRef.current;
       const nextDate = currentState.currentDate.add(direction, 'week');
-      setSyncedPropDate(nextDate);
 
       const nextSlotIndex = ((currentState.currentSlotIndex + direction + 3) %
         3) as CurrentSlotIndex;
@@ -122,6 +144,13 @@ export function useScheduleWeekPager({
         logicalPageIndex: nextLogicalPage,
       };
       urgentStateRef.current = nextState;
+      if (headerDateTimeoutRef.current) {
+        clearTimeout(headerDateTimeoutRef.current);
+      }
+      headerDateTimeoutRef.current = setTimeout(() => {
+        headerDateTimeoutRef.current = null;
+        onHeaderDateChange?.(nextDate);
+      }, 500);
       setUrgentState(nextState);
       setSlotMapping((prev) => ({
         ...prev,
@@ -131,9 +160,12 @@ export function useScheduleWeekPager({
           isReady: true,
         },
       }));
-      onDateChange?.(nextDate);
+      startTransition(() => {
+        setSyncedPropDate(nextDate);
+        onDateChange?.(nextDate);
+      });
     },
-    [onDateChange, setSyncedPropDate],
+    [onDateChange, onHeaderDateChange],
   );
 
   const navigate = useCallback(
