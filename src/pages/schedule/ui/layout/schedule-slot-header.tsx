@@ -1,9 +1,12 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import dayjs from 'dayjs';
+
 import { Screenshot, TableSearch, UploadCloud } from '@/assets/svg';
 import { useCheckScheduleSheet } from '@/features/export-schedule-sheet';
 import { Header } from '@/shared/ui/header';
 
+import { useSetScheduleHeaderDate } from '../../model/context/schedule-header-date-context';
 import { useScheduleSlotContext } from '../../model/context/schedule-slot-context';
 
 interface ScheduleSlotHeaderProps {
@@ -15,17 +18,24 @@ export function ScheduleSlotHeader({
   isRefreshing,
   onPullToRefresh,
 }: ScheduleSlotHeaderProps) {
+  const setHeaderDate = useSetScheduleHeaderDate();
   const {
     currentDate,
     handleExportScreenshot,
     handleOpenExport,
     isExportingScreenshot,
     monthLabel,
+    setCurrentDate,
     viewMode,
   } = useScheduleSlotContext();
   const { handleCheck, isChecking } = useCheckScheduleSheet({
     currentDate,
     monthLabel,
+    onDifferenceFound: (date) => {
+      const targetDate = dayjs(date);
+      setCurrentDate(targetDate);
+      setHeaderDate(targetDate);
+    },
   });
 
   const isCheckVisible = viewMode === 'week';

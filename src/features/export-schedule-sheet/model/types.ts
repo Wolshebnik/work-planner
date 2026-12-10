@@ -91,6 +91,7 @@ export interface UseScheduleSheetCheckQueryParams {
 export interface UseCheckScheduleSheetParams {
   currentDate: dayjs.Dayjs;
   monthLabel: string;
+  onDifferenceFound: (date: string) => void;
 }
 
 export interface GetCheckSheetAvailabilityStateParams {

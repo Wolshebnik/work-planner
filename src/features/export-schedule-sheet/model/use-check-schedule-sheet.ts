@@ -12,6 +12,7 @@ import type { UseCheckScheduleSheetParams } from './types';
 export function useCheckScheduleSheet({
   currentDate,
   monthLabel,
+  onDifferenceFound,
 }: UseCheckScheduleSheetParams) {
   const { data: sheets = [] } = useGoogleSheets();
   const { ensureSheetsScopeAndGetToken } = useGoogleAuth();
@@ -60,6 +61,23 @@ export function useCheckScheduleSheet({
       }
 
       if (result.differences.length > 0) {
+        const weekStart = currentDate.startOf('isoWeek').format('YYYY-MM-DD');
+        const weekEnd = currentDate.endOf('isoWeek').format('YYYY-MM-DD');
+        const dates = result.differences.map((difference) => difference.date).sort();
+        const previousDate = dates.filter((date) => date < weekStart).at(-1);
+        const hasCurrentWeekDifference = dates.some(
+          (date) => date >= weekStart && date <= weekEnd,
+        );
+        const nextDate = dates.find((date) => date > weekEnd);
+
+        if (previousDate) {
+          onDifferenceFound(previousDate);
+        }
+
+        if (!previousDate && !hasCurrentWeekDifference && nextDate) {
+          onDifferenceFound(nextDate);
+        }
+
         showToast({
           text1: 'Знайдено розбіжності',
           text2: `Кількість: ${result.differences.length}`,
@@ -80,6 +98,7 @@ export function useCheckScheduleSheet({
     ensureSheetsScopeAndGetToken,
     isChecking,
     monthLabel,
+    onDifferenceFound,
     queryClient,
     spreadsheetId,
   ]);
